@@ -33,6 +33,14 @@ export function MetricCard({
     return change > 0 ? "text-destructive bg-destructive/10" : "text-success bg-success/10";
   };
 
+  const getAccessibleTrendText = () => {
+    if (change === undefined || change === 0) return "No change";
+    const direction = change > 0 ? "Increased" : "Decreased";
+    // Assuming negative change is good (improvement) for security findings
+    const sentiment = change > 0 ? "Regression" : "Improvement";
+    return `${direction} by ${Math.abs(change)}% (${sentiment})`;
+  };
+
   return (
     <div 
       className={cn("metric-card animate-fade-in", className)}
@@ -45,7 +53,8 @@ export function MetricCard({
         {change !== undefined && (
           <div className={cn("flex items-center gap-1 text-xs font-medium px-2 py-1 rounded", getTrendColor())}>
             {getTrendIcon()}
-            <span>{Math.abs(change)}%</span>
+            <span aria-hidden="true">{Math.abs(change)}%</span>
+            <span className="sr-only">{getAccessibleTrendText()}</span>
           </div>
         )}
       </div>
