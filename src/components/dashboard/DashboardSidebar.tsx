@@ -70,6 +70,15 @@ const navSections: NavSection[] = [
 export function DashboardSidebar({ className }: { className?: string }) {
   const [searchQuery, setSearchQuery] = useState("");
 
+  const filteredSections = navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) =>
+        item.label.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
+
   return (
     <aside 
       className={cn(
@@ -105,7 +114,7 @@ export function DashboardSidebar({ className }: { className?: string }) {
       
       {/* Navigation */}
       <nav className="flex-1 px-3 overflow-y-auto custom-scrollbar">
-        {navSections.map((section, sectionIdx) => (
+        {filteredSections.map((section, sectionIdx) => (
           <div key={sectionIdx} className={cn(sectionIdx > 0 && "mt-6")}>
             {section.title && (
               <p className="px-3 mb-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
@@ -136,6 +145,11 @@ export function DashboardSidebar({ className }: { className?: string }) {
             </div>
           </div>
         ))}
+        {filteredSections.length === 0 && (
+          <div className="px-3 py-4 text-center text-sm text-muted-foreground">
+            No results found
+          </div>
+        )}
       </nav>
       
       {/* Bottom section */}
