@@ -1,47 +1,43 @@
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 interface SecurityScoreProps {
   score: number;
+  previousScore?: number;
   label?: string;
-  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-export function SecurityScore({ score, label = "Security Score", size = "lg", className }: SecurityScoreProps) {
+export function SecurityScore({ score, previousScore = 68, label = "Security Score", className }: SecurityScoreProps) {
   const [animatedScore, setAnimatedScore] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   
-  const sizes = {
-    sm: { width: 100, stroke: 6, fontSize: "text-xl" },
-    md: { width: 140, stroke: 8, fontSize: "text-3xl" },
-    lg: { width: 220, stroke: 12, fontSize: "text-5xl" },
-  };
-  
-  const { width, stroke, fontSize } = sizes[size];
-  const radius = (width - stroke) / 2;
+  const radius = 70;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (animatedScore / 100) * circumference;
   
   const getScoreColor = (s: number) => {
-    if (s >= 80) return "hsl(var(--success))";
-    if (s >= 60) return "hsl(var(--warning))";
-    if (s >= 40) return "hsl(var(--info))";
-    return "hsl(var(--destructive))";
+    if (s >= 80) return { stroke: "hsl(var(--success))", text: "text-success", bg: "bg-success" };
+    if (s >= 60) return { stroke: "hsl(var(--warning))", text: "text-warning", bg: "bg-warning" };
+    return { stroke: "hsl(var(--destructive))", text: "text-destructive", bg: "bg-destructive" };
   };
 
   const getScoreGrade = (s: number) => {
-    if (s >= 90) return "A";
-    if (s >= 80) return "B";
-    if (s >= 70) return "C";
-    if (s >= 60) return "D";
-    return "F";
+    if (s >= 90) return { grade: "A", label: "Excellent" };
+    if (s >= 80) return { grade: "B", label: "Good" };
+    if (s >= 70) return { grade: "C", label: "Fair" };
+    if (s >= 60) return { grade: "D", label: "Needs Work" };
+    return { grade: "F", label: "Critical" };
   };
+
+  const change = score - previousScore;
+  const { stroke, text, bg } = getScoreColor(animatedScore);
+  const { grade, label: gradeLabel } = getScoreGrade(score);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const duration = 2000;
-      const steps = 80;
+      const duration = 1000;
+      const steps = 60;
       const increment = score / steps;
       let current = 0;
       
@@ -56,136 +52,86 @@ export function SecurityScore({ score, label = "Security Score", size = "lg", cl
       }, duration / steps);
       
       return () => clearInterval(interval);
-    }, 500);
+    }, 200);
     
     return () => clearTimeout(timer);
   }, [score]);
 
   return (
-    <div 
-      className={cn("flex flex-col items-center gap-6", className)}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="relative" style={{ width, height: width }}>
-        {/* Animated background orbs */}
-        <div className="absolute inset-0 rounded-full">
-          <div 
-            className={cn(
-              "absolute inset-4 rounded-full animate-morph transition-all duration-500",
-              isHovered ? "opacity-40" : "opacity-25"
-            )}
-            style={{ 
-              background: `radial-gradient(circle, ${getScoreColor(animatedScore)}40 0%, transparent 70%)`,
-              filter: 'blur(20px)'
-            }}
-          />
-        </div>
-        
-        {/* Outer glow ring */}
-        <div 
-          className={cn(
-            "absolute inset-0 rounded-full transition-all duration-700",
-            isHovered && "animate-glow-pulse"
-          )}
-          style={{ 
-            background: `conic-gradient(from 0deg, transparent, ${getScoreColor(animatedScore)}30, transparent)`,
-            animation: 'rotate-slow 8s linear infinite'
-          }}
-        />
-        
-        {/* SVG Ring */}
-        <svg 
-          className="score-ring transform -rotate-90 relative z-10" 
-          width={width} 
-          height={width}
-        >
-          {/* Outer decorative ring */}
-          <circle
-            cx={width / 2}
-            cy={width / 2}
-            r={radius + 8}
-            fill="none"
-            stroke="url(#outerRingGradient)"
-            strokeWidth="1"
-            strokeDasharray="4 8"
-            className="opacity-40"
-          />
-          
-          {/* Track */}
-          <circle
-            cx={width / 2}
-            cy={width / 2}
-            r={radius}
-            fill="none"
-            stroke="hsl(var(--muted))"
-            strokeWidth={stroke}
-            className="opacity-20"
-          />
-          
-          {/* Animated glow behind progress */}
-          <circle
-            cx={width / 2}
-            cy={width / 2}
-            r={radius}
-            fill="none"
-            stroke={getScoreColor(animatedScore)}
-            strokeWidth={stroke + 8}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            className="transition-all duration-1000 ease-out opacity-30"
-            style={{ filter: 'blur(8px)' }}
-          />
-          
-          {/* Progress */}
-          <circle
-            cx={width / 2}
-            cy={width / 2}
-            r={radius}
-            fill="none"
-            stroke="url(#progressGradient)"
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            className="transition-all duration-1000 ease-out"
-          />
-          
-          {/* Gradient definitions */}
-          <defs>
-            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(var(--primary))" />
-              <stop offset="50%" stopColor={getScoreColor(animatedScore)} />
-              <stop offset="100%" stopColor="hsl(var(--secondary))" />
-            </linearGradient>
-            <linearGradient id="outerRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="hsl(var(--secondary))" stopOpacity="0.5" />
-            </linearGradient>
-          </defs>
-        </svg>
-        
-        {/* Center content */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
-          <span 
-            className={cn("font-display font-bold tracking-tight text-neon", fontSize)} 
-            style={{ 
-              color: getScoreColor(animatedScore),
-              textShadow: `0 0 30px ${getScoreColor(animatedScore)}80, 0 0 60px ${getScoreColor(animatedScore)}40`
-            }}
-          >
-            {animatedScore}
-          </span>
-          <span className="text-xs text-muted-foreground uppercase tracking-[0.3em] mt-2 font-medium">
-            Grade {getScoreGrade(animatedScore)}
-          </span>
+    <div className={cn("card-elevated p-6", className)}>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>
+        <div className={cn(
+          "flex items-center gap-1 text-xs font-medium px-2 py-1 rounded",
+          change > 0 ? "bg-success/10 text-success" : change < 0 ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"
+        )}>
+          {change > 0 ? <TrendingUp className="w-3 h-3" /> : change < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
+          {change > 0 ? "+" : ""}{change}%
         </div>
       </div>
       
-      <div className="text-center">
-        <p className="text-sm font-semibold text-foreground tracking-wide">{label}</p>
-        <p className="text-xs text-muted-foreground mt-1 font-mono">Based on 847 checks</p>
+      <div className="flex items-center gap-6">
+        {/* Score ring */}
+        <div className="relative">
+          <svg width="160" height="160" className="score-ring transform -rotate-90">
+            {/* Track */}
+            <circle
+              cx="80"
+              cy="80"
+              r={radius}
+              fill="none"
+              stroke="hsl(var(--muted))"
+              strokeWidth="10"
+            />
+            {/* Progress */}
+            <circle
+              cx="80"
+              cy="80"
+              r={radius}
+              fill="none"
+              stroke={stroke}
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={offset}
+              className="transition-all duration-1000 ease-out"
+            />
+          </svg>
+          
+          {/* Center content */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className={cn("stat-value-lg", text)}>
+              {animatedScore}
+            </span>
+            <span className="text-xs text-muted-foreground mt-1">out of 100</span>
+          </div>
+        </div>
+        
+        {/* Score details */}
+        <div className="flex-1 space-y-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className={cn("text-2xl font-bold", text)}>{grade}</span>
+              <span className="text-sm text-muted-foreground">{gradeLabel}</span>
+            </div>
+            <p className="text-xs text-muted-foreground">Based on 847 security checks</p>
+          </div>
+          
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Critical Issues</span>
+              <span className="font-medium text-destructive">18</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">High Issues</span>
+              <span className="font-medium text-orange-400">89</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Passed Checks</span>
+              <span className="font-medium text-success">612</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

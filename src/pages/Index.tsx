@@ -20,112 +20,85 @@ import {
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen w-full mesh-gradient noise-overlay">
+    <div className="flex min-h-screen w-full bg-background">
       <DashboardSidebar />
       
       <div className="flex-1 flex flex-col min-w-0">
         <DashboardHeader />
         
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="flex-1 p-6 overflow-y-auto bg-muted/20">
           {/* Quick Stats Bar */}
-          <div className="mb-8">
+          <div className="mb-6">
             <QuickStats />
           </div>
           
-          {/* Top section - Score and Key Metrics */}
-          <div className="grid grid-cols-12 gap-6 mb-6">
-            {/* Security Score */}
-            <div className="col-span-12 lg:col-span-3">
-              <div className="glass rounded-xl p-6 h-full flex items-center justify-center animate-fade-in-up">
-                <SecurityScore score={73} />
+          {/* Main grid */}
+          <div className="grid grid-cols-12 gap-6">
+            {/* Left column */}
+            <div className="col-span-12 xl:col-span-8 space-y-6">
+              {/* Security Score + Metrics row */}
+              <div className="grid grid-cols-12 gap-6">
+                <div className="col-span-12 lg:col-span-5">
+                  <SecurityScore score={73} />
+                </div>
+                <div className="col-span-12 lg:col-span-7 grid grid-cols-2 gap-4">
+                  <MetricCard
+                    title="Critical Findings"
+                    value={18}
+                    change={-22}
+                    icon={AlertTriangle}
+                    iconColor="text-destructive"
+                    delay={50}
+                  />
+                  <MetricCard
+                    title="Vulnerabilities"
+                    value={234}
+                    change={5}
+                    icon={Bug}
+                    iconColor="text-orange-400"
+                    delay={100}
+                  />
+                  <MetricCard
+                    title="IAM Risks"
+                    value={42}
+                    change={-8}
+                    icon={Key}
+                    iconColor="text-warning"
+                    delay={150}
+                  />
+                  <MetricCard
+                    title="Policy Violations"
+                    value={89}
+                    change={-15}
+                    icon={Shield}
+                    iconColor="text-info"
+                    delay={200}
+                  />
+                </div>
               </div>
+              
+              {/* Charts row */}
+              <div className="grid grid-cols-2 gap-6">
+                <FindingsSeverityChart 
+                  critical={18}
+                  high={89}
+                  medium={234}
+                  low={456}
+                  info={450}
+                />
+                <RiskTrendChart />
+              </div>
+              
+              {/* Recent Scans */}
+              <RecentScans />
             </div>
             
-            {/* Key Metrics Grid */}
-            <div className="col-span-12 lg:col-span-9 grid grid-cols-2 md:grid-cols-3 gap-4">
-              <MetricCard
-                title="Critical Findings"
-                value={18}
-                change={-22}
-                icon={AlertTriangle}
-                iconColor="text-destructive"
-                delay={100}
-              />
-              <MetricCard
-                title="Vulnerabilities"
-                value={234}
-                change={5}
-                icon={Bug}
-                iconColor="text-orange-400"
-                delay={150}
-              />
-              <MetricCard
-                title="IAM Risks"
-                value={42}
-                change={-8}
-                icon={Key}
-                iconColor="text-warning"
-                delay={200}
-              />
-              <MetricCard
-                title="Policy Violations"
-                value={89}
-                change={-15}
-                icon={Shield}
-                iconColor="text-secondary"
-                delay={250}
-              />
-              <MetricCard
-                title="IaC Issues"
-                value={156}
-                change={12}
-                icon={FileWarning}
-                iconColor="text-info"
-                delay={300}
-              />
-              <MetricCard
-                title="Network Exposures"
-                value={23}
-                change={-30}
-                icon={Network}
-                iconColor="text-primary"
-                delay={350}
-              />
-            </div>
-          </div>
-          
-          {/* Middle section - Charts and Findings */}
-          <div className="grid grid-cols-12 gap-6 mb-6">
-            <div className="col-span-12 lg:col-span-5">
-              <FindingsSeverityChart 
-                critical={18}
-                high={89}
-                medium={234}
-                low={456}
-                info={450}
-              />
-            </div>
-            <div className="col-span-12 lg:col-span-7">
-              <RiskTrendChart />
-            </div>
-          </div>
-          
-          {/* Bottom section - Alerts, Assets, Providers */}
-          <div className="grid grid-cols-12 gap-6">
-            <div className="col-span-12 lg:col-span-4">
+            {/* Right column */}
+            <div className="col-span-12 xl:col-span-4 space-y-6">
               <AlertsStream />
-            </div>
-            <div className="col-span-12 lg:col-span-4">
+              <CloudProviders />
               <AssetInventory />
             </div>
-            <div className="col-span-12 lg:col-span-4">
-              <CloudProviders />
-            </div>
-          </div>
-          
-          {/* Recent Scans */}
-          <div className="mt-6">
-            <RecentScans />
           </div>
         </main>
       </div>

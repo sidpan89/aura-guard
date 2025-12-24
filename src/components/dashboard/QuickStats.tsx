@@ -42,20 +42,23 @@ const quickStats: QuickStat[] = [
 
 export function QuickStats({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center gap-6", className)}>
+    <div className={cn("flex items-center gap-6 p-4 card-elevated rounded-lg", className)}>
       {quickStats.map((stat, idx) => (
         <div 
           key={stat.label}
-          className="flex items-center gap-3 animate-fade-in"
-          style={{ animationDelay: `${idx * 100}ms` }}
+          className={cn(
+            "flex items-center gap-3 animate-fade-in",
+            idx > 0 && "pl-6 border-l border-border"
+          )}
+          style={{ animationDelay: `${idx * 50}ms` }}
         >
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
+          <div className="p-2 rounded-md bg-muted/50 text-muted-foreground">
             {stat.icon}
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{stat.label}</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-lg font-semibold text-foreground">{stat.value}</span>
+              <span className="text-lg font-semibold text-foreground tabular-nums">{stat.value}</span>
               {stat.change && (
                 <span className={cn(
                   "text-xs font-medium",
