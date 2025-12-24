@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { 
   Activity, 
   Bell, 
+  Cloud,
   FileCode, 
   LayoutDashboard, 
   Network, 
@@ -9,170 +10,159 @@ import {
   Settings, 
   Shield, 
   Users,
-  ChevronLeft,
-  Sparkles,
-  Zap
+  ChevronDown,
+  HelpCircle,
+  Box
 } from "lucide-react";
 import { useState } from "react";
+
+interface NavSection {
+  title?: string;
+  items: NavItem[];
+}
 
 interface NavItem {
   label: string;
   icon: React.ReactNode;
   active?: boolean;
   badge?: number;
+  href?: string;
 }
 
-const navItems: NavItem[] = [
-  { label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" />, active: true },
-  { label: "Findings", icon: <Shield className="w-5 h-5" />, badge: 42 },
-  { label: "Assets", icon: <Network className="w-5 h-5" /> },
-  { label: "Identity", icon: <Users className="w-5 h-5" />, badge: 8 },
-  { label: "IaC Security", icon: <FileCode className="w-5 h-5" /> },
-  { label: "Runtime", icon: <Activity className="w-5 h-5" /> },
+const navSections: NavSection[] = [
+  {
+    items: [
+      { label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" />, active: true },
+    ]
+  },
+  {
+    title: "Security",
+    items: [
+      { label: "Findings", icon: <Shield className="w-4 h-4" />, badge: 1247 },
+      { label: "Alerts", icon: <Bell className="w-4 h-4" />, badge: 12 },
+      { label: "Compliance", icon: <FileCode className="w-4 h-4" /> },
+    ]
+  },
+  {
+    title: "Inventory",
+    items: [
+      { label: "Assets", icon: <Box className="w-4 h-4" /> },
+      { label: "Cloud Accounts", icon: <Cloud className="w-4 h-4" /> },
+      { label: "Networks", icon: <Network className="w-4 h-4" /> },
+    ]
+  },
+  {
+    title: "Access",
+    items: [
+      { label: "Identity", icon: <Users className="w-4 h-4" />, badge: 8 },
+      { label: "Permissions", icon: <Shield className="w-4 h-4" /> },
+    ]
+  },
+  {
+    title: "Operations",
+    items: [
+      { label: "Runtime", icon: <Activity className="w-4 h-4" /> },
+      { label: "IaC Security", icon: <FileCode className="w-4 h-4" /> },
+    ]
+  }
 ];
 
 export function DashboardSidebar({ className }: { className?: string }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <aside 
       className={cn(
-        "h-screen glass-strong flex flex-col transition-all duration-500 border-r border-primary/10 relative",
-        collapsed ? "w-20" : "w-64",
+        "w-60 h-screen bg-sidebar flex flex-col border-r border-sidebar-border",
         className
       )}
     >
-      {/* Animated accent line */}
-      <div className="absolute top-0 right-0 w-px h-full bg-gradient-to-b from-primary/50 via-secondary/30 to-primary/50 opacity-50" />
-      
       {/* Logo */}
-      <div className="p-5 flex items-center gap-3 border-b border-primary/10">
-        <div className="relative">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center glow-primary animate-glow-pulse">
-            <Shield className="w-6 h-6 text-primary-foreground" />
-          </div>
-          <div className="absolute -inset-1 rounded-xl bg-gradient-to-br from-primary to-secondary opacity-30 blur-lg animate-glow-pulse" />
+      <div className="h-14 px-4 flex items-center gap-2 border-b border-sidebar-border">
+        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+          <Shield className="w-4 h-4 text-primary-foreground" />
         </div>
-        {!collapsed && (
-          <div className="animate-fade-in">
-            <h1 className="font-display font-bold text-foreground text-lg tracking-wider text-gradient">CloudGuard</h1>
-            <p className="text-xs text-muted-foreground font-mono tracking-wide">CNAPP Platform</p>
-          </div>
-        )}
+        <div>
+          <h1 className="font-semibold text-sm text-foreground">CloudGuard</h1>
+          <p className="text-[10px] text-muted-foreground">CNAPP Platform</p>
+        </div>
       </div>
       
       {/* Search */}
-      {!collapsed && (
-        <div className="p-4 animate-fade-in">
-          <div className="flex items-center gap-3 px-4 py-3 rounded-xl glass-liquid border border-primary/10 text-muted-foreground text-sm cursor-pointer hover:border-primary/30 transition-all duration-300 group">
-            <Search className="w-4 h-4 group-hover:text-primary transition-colors" />
-            <span>Search...</span>
-            <kbd className="ml-auto text-xs bg-muted/50 px-2 py-1 rounded-lg border border-border/50 font-mono">⌘K</kbd>
-          </div>
+      <div className="px-3 py-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-9 pl-9 pr-3 text-sm bg-muted/50 border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+          />
+          <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border">⌘K</kbd>
         </div>
-      )}
+      </div>
       
       {/* Navigation */}
-      <nav className="flex-1 p-3 space-y-1.5">
-        {navItems.map((item) => (
-          <button
-            key={item.label}
-            className={cn(
-              "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 relative overflow-hidden group",
-              item.active 
-                ? "bg-primary/15 text-primary border border-primary/30" 
-                : "text-muted-foreground hover:bg-muted/30 hover:text-foreground border border-transparent hover:border-primary/10"
+      <nav className="flex-1 px-3 overflow-y-auto custom-scrollbar">
+        {navSections.map((section, sectionIdx) => (
+          <div key={sectionIdx} className={cn(sectionIdx > 0 && "mt-6")}>
+            {section.title && (
+              <p className="px-3 mb-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                {section.title}
+              </p>
             )}
-            onMouseEnter={() => setHoveredItem(item.label)}
-            onMouseLeave={() => setHoveredItem(null)}
-          >
-            {/* Hover gradient */}
-            <div className={cn(
-              "absolute inset-0 bg-gradient-to-r from-primary/10 to-secondary/5 opacity-0 transition-opacity duration-300",
-              hoveredItem === item.label && !item.active && "opacity-100"
-            )} />
-            
-            {/* Active indicator */}
-            {item.active && (
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full glow-primary" />
-            )}
-            
-            <span className={cn(
-              "relative z-10 transition-all duration-300",
-              item.active && "text-primary drop-shadow-[0_0_8px_hsl(var(--primary))]"
-            )}>
-              {item.icon}
-            </span>
-            
-            {!collapsed && (
-              <>
-                <span className="font-medium text-sm relative z-10">{item.label}</span>
-                {item.badge && (
-                  <span className={cn(
-                    "ml-auto text-xs px-2.5 py-1 rounded-lg font-semibold relative z-10 font-mono",
-                    item.active 
-                      ? "bg-primary/20 text-primary border border-primary/30" 
-                      : "bg-muted/50 text-muted-foreground border border-border/50"
-                  )}>
-                    {item.badge}
-                  </span>
-                )}
-              </>
-            )}
-          </button>
+            <div className="space-y-0.5">
+              {section.items.map((item) => (
+                <button
+                  key={item.label}
+                  className={cn(
+                    "nav-item w-full",
+                    item.active ? "nav-item-active" : "nav-item-inactive"
+                  )}
+                >
+                  {item.icon}
+                  <span className="flex-1 text-left">{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className={cn(
+                      "count-badge",
+                      item.active && "count-badge-active"
+                    )}>
+                      {item.badge > 999 ? '999+' : item.badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
       
-      {/* AI Assistant Promo */}
-      {!collapsed && (
-        <div className="p-4 animate-fade-in">
-          <div className="p-5 rounded-2xl border-gradient glass-liquid relative overflow-hidden group">
-            {/* Animated background */}
-            <div className="absolute inset-0 holographic opacity-30" />
-            
-            <div className="flex items-center gap-2 mb-3 relative z-10">
-              <div className="relative">
-                <Sparkles className="w-5 h-5 text-primary animate-glow-pulse" />
-                <div className="absolute inset-0 blur-md bg-primary/50 animate-glow-pulse" />
-              </div>
-              <span className="text-sm font-display font-semibold text-foreground tracking-wide">AI Assistant</span>
-              <Zap className="w-3 h-3 text-warning ml-auto animate-neon-flicker" />
-            </div>
-            <p className="text-xs text-muted-foreground mb-4 relative z-10 leading-relaxed">
-              Get instant remediation suggestions powered by AI
-            </p>
-            <button className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-primary to-secondary text-primary-foreground text-xs font-semibold tracking-wider uppercase relative z-10 glow-primary hover:scale-[1.02] transition-all duration-300">
-              Ask AI
-            </button>
-          </div>
-        </div>
-      )}
-      
-      {/* Bottom actions */}
-      <div className="p-3 border-t border-primary/10 space-y-1">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-muted/30 hover:text-foreground transition-all duration-300 group">
-          <Bell className="w-5 h-5 group-hover:text-primary transition-colors" />
-          {!collapsed && (
-            <>
-              <span className="font-medium text-sm">Notifications</span>
-              <span className="ml-auto w-2.5 h-2.5 rounded-full bg-destructive animate-pulse status-dot-critical" />
-            </>
-          )}
+      {/* Bottom section */}
+      <div className="p-3 border-t border-sidebar-border space-y-0.5">
+        <button className="nav-item nav-item-inactive w-full">
+          <Settings className="w-4 h-4" />
+          <span>Settings</span>
         </button>
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-muted/30 hover:text-foreground transition-all duration-300 group">
-          <Settings className="w-5 h-5 group-hover:text-primary group-hover:rotate-90 transition-all duration-500" />
-          {!collapsed && <span className="font-medium text-sm">Settings</span>}
+        <button className="nav-item nav-item-inactive w-full">
+          <HelpCircle className="w-4 h-4" />
+          <span>Help & Support</span>
         </button>
       </div>
       
-      {/* Collapse toggle */}
-      <button 
-        onClick={() => setCollapsed(!collapsed)}
-        className="absolute top-1/2 -right-4 w-8 h-8 rounded-full glass-strong border border-primary/30 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:glow-primary z-50"
-      >
-        <ChevronLeft className={cn("w-4 h-4 transition-transform duration-300", collapsed && "rotate-180")} />
-      </button>
+      {/* User */}
+      <div className="p-3 border-t border-sidebar-border">
+        <button className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted/50 transition-colors">
+          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-medium">
+            AC
+          </div>
+          <div className="flex-1 text-left">
+            <p className="text-sm font-medium text-foreground">Alex Chen</p>
+            <p className="text-xs text-muted-foreground">Security Admin</p>
+          </div>
+          <ChevronDown className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </div>
     </aside>
   );
 }

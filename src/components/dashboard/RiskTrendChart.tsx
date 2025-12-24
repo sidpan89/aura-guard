@@ -19,13 +19,14 @@ const trendData: TrendDataPoint[] = [
 
 export function RiskTrendChart({ className }: { className?: string }) {
   const maxValue = Math.max(...trendData.flatMap(d => [d.critical, d.high, d.medium]));
-  const chartHeight = 140;
+  const chartHeight = 120;
+  const chartWidth = 100;
   
   const getY = (value: number) => chartHeight - (value / maxValue) * chartHeight;
   
   const createPath = (key: keyof Omit<TrendDataPoint, "date">) => {
     const points = trendData.map((d, i) => {
-      const x = (i / (trendData.length - 1)) * 100;
+      const x = (i / (trendData.length - 1)) * chartWidth;
       const y = getY(d[key]);
       return `${x},${y}`;
     });
@@ -34,15 +35,15 @@ export function RiskTrendChart({ className }: { className?: string }) {
 
   const createAreaPath = (key: keyof Omit<TrendDataPoint, "date">) => {
     const linePath = createPath(key);
-    return `${linePath} L 100,${chartHeight} L 0,${chartHeight} Z`;
+    return `${linePath} L ${chartWidth},${chartHeight} L 0,${chartHeight} Z`;
   };
 
   return (
-    <div className={cn("glass rounded-xl p-6 animate-fade-in-up", className)} style={{ animationDelay: "500ms" }}>
+    <div className={cn("card-elevated p-6 animate-fade-in", className)} style={{ animationDelay: "150ms" }}>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="font-semibold text-foreground">Risk Trend</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">7-day findings trend</p>
+          <h3 className="text-sm font-medium text-foreground">Risk Trend</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">7-day findings trend</p>
         </div>
         
         <div className="flex items-center gap-4">
@@ -51,7 +52,7 @@ export function RiskTrendChart({ className }: { className?: string }) {
             { label: "High", color: "bg-orange-500" },
             { label: "Medium", color: "bg-warning" },
           ].map(({ label, color }) => (
-            <div key={label} className="flex items-center gap-1.5">
+            <div key={label} className="flex items-center gap-2">
               <div className={cn("w-2 h-2 rounded-full", color)} />
               <span className="text-xs text-muted-foreground">{label}</span>
             </div>
@@ -61,8 +62,8 @@ export function RiskTrendChart({ className }: { className?: string }) {
       
       <div className="relative">
         <svg 
-          viewBox={`0 0 100 ${chartHeight}`} 
-          className="w-full h-[180px]"
+          viewBox={`0 0 ${chartWidth} ${chartHeight}`} 
+          className="w-full h-[160px]"
           preserveAspectRatio="none"
         >
           {/* Grid lines */}
@@ -71,29 +72,28 @@ export function RiskTrendChart({ className }: { className?: string }) {
               key={y}
               x1="0"
               y1={(y / 100) * chartHeight}
-              x2="100"
+              x2={chartWidth}
               y2={(y / 100) * chartHeight}
               stroke="hsl(var(--border))"
-              strokeWidth="0.3"
-              strokeDasharray="2,2"
+              strokeWidth="0.5"
             />
           ))}
           
           {/* Area fills */}
           <path
             d={createAreaPath("medium")}
-            fill="url(#mediumGradient)"
-            className="opacity-30"
+            fill="hsl(var(--warning))"
+            className="opacity-10"
           />
           <path
             d={createAreaPath("high")}
-            fill="url(#highGradient)"
-            className="opacity-40"
+            fill="hsl(38 92% 55%)"
+            className="opacity-15"
           />
           <path
             d={createAreaPath("critical")}
-            fill="url(#criticalGradient)"
-            className="opacity-50"
+            fill="hsl(var(--destructive))"
+            className="opacity-20"
           />
           
           {/* Lines */}
@@ -101,7 +101,7 @@ export function RiskTrendChart({ className }: { className?: string }) {
             d={createPath("medium")}
             fill="none"
             stroke="hsl(var(--warning))"
-            strokeWidth="0.8"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             className="animate-draw-line"
@@ -111,56 +111,39 @@ export function RiskTrendChart({ className }: { className?: string }) {
             d={createPath("high")}
             fill="none"
             stroke="hsl(38 92% 55%)"
-            strokeWidth="0.8"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             className="animate-draw-line"
-            style={{ strokeDasharray: 200, strokeDashoffset: 200, animationDelay: "0.2s" }}
+            style={{ strokeDasharray: 200, strokeDashoffset: 200, animationDelay: "0.15s" }}
           />
           <path
             d={createPath("critical")}
             fill="none"
             stroke="hsl(var(--destructive))"
-            strokeWidth="1"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
             className="animate-draw-line"
-            style={{ strokeDasharray: 200, strokeDashoffset: 200, animationDelay: "0.4s" }}
+            style={{ strokeDasharray: 200, strokeDashoffset: 200, animationDelay: "0.3s" }}
           />
           
           {/* Data points */}
           {trendData.map((d, i) => (
-            <g key={i}>
-              <circle
-                cx={(i / (trendData.length - 1)) * 100}
-                cy={getY(d.critical)}
-                r="1.5"
-                fill="hsl(var(--destructive))"
-                className="animate-scale-in"
-                style={{ animationDelay: `${0.6 + i * 0.05}s` }}
-              />
-            </g>
+            <circle
+              key={i}
+              cx={(i / (trendData.length - 1)) * chartWidth}
+              cy={getY(d.critical)}
+              r="3"
+              fill="hsl(var(--destructive))"
+              className="animate-scale-in"
+              style={{ animationDelay: `${0.5 + i * 0.05}s` }}
+            />
           ))}
-          
-          {/* Gradients */}
-          <defs>
-            <linearGradient id="criticalGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--destructive))" />
-              <stop offset="100%" stopColor="hsl(var(--destructive))" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="highGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(38 92% 55%)" />
-              <stop offset="100%" stopColor="hsl(38 92% 55%)" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="mediumGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--warning))" />
-              <stop offset="100%" stopColor="hsl(var(--warning))" stopOpacity="0" />
-            </linearGradient>
-          </defs>
         </svg>
         
         {/* X-axis labels */}
-        <div className="flex justify-between mt-2 px-1">
+        <div className="flex justify-between mt-3">
           {trendData.map((d) => (
             <span key={d.date} className="text-xs text-muted-foreground">{d.date}</span>
           ))}
